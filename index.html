@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hôtel Royal - Réservations</title>
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      xintegrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+    <!-- Font Awesome pour les icônes -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+      xintegrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <style>
+      /* Importation de la police Inter */
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap");
+
+      /* Styles de base pour le corps et la mise en page générale */
+      body {
+        font-family: "Inter", sans-serif;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        background-color: #f8f9fa; /* Fond gris clair pour l'ensemble de l'application */
+        color: #343a40; /* Couleur de texte par default sombre */
+      }
+      .main-content {
+        flex-grow: 1;
+        padding: 3rem 0; /* Plus de padding pour le contenu principal */
+        position: relative; /* Nécessaire pour z-index */
+        z-index: 1; /* Assure que le contenu est au-dessus du fond, mais en dessous de l'en-tête si nécessaire */
+      }
+
+      /* Animations */
+      .animate-fade-in-down {
+        animation: fadeInDown 1s ease-out forwards;
+      }
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .animate-scale-in {
+        animation: scaleIn 0.5s ease-out forwards;
+      }
+      @keyframes scaleIn {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      .text-gradient {
+        background: linear-gradient(90deg, #c026d4, #7e22ce);
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 900;
+        letter-spacing: 1px;
+      }
+
+      /* Couleurs personnalisées (similaires à Tailwind pour la cohérence) */
+      .bg-fuchsia-600 {
+        background-color: #c026d4;
+      }
+      .hover\:bg-fuchsia-700:hover {
+        background-color: #a21caf;
+      }
+      .text-fuchsia-800 {
+        color: #86198f;
+      }
+      .bg-purple-700 {
+        background-color: #7e22ce;
+      }
+      .bg-gradient-to-r {
+        background-image: linear-gradient(to right, #c026d4, #7e22ce);
+      }
+      .text-purple-600 {
+        color: #9333ea;
+      }
+      .bg-fuchsia-50 {
+        background-color: #fdf2f8;
+      }
+      .text-fuchsia-700 {
+        color: #a21caf;
+      }
+      .border-fuchsia-200 {
+        border-color: #fbcfe8;
+      }
+      .focus\:ring-fuchsia-300:focus {
+        box-shadow: 0 0 0 0.25rem rgba(221, 214, 254, 0.5);
+      } /* Ombre de focus plus subtile */
+      .text-fuchsia-600 {
+        color: #c026d4;
+      }
+      .text-white {
+        color: #fff !important;
+      } /* S'assurer que le blanc est appliqué */
+      .bg-light-subtle {
+        background-color: #f0f0f0;
+      } /* Couleur plus douce pour les subtiles */
+      .text-secondary-emphasis {
+        color: #5a6268;
+      } /* Assure une bonne lisibilité */
+
+      /* Styles généraux pour les cartes, formulaires et boutons */
+      .card,
+      .form-control,
+      .btn {
+        border-radius: 0.75rem; /* Coins arrondis pour tous les éléments */
+      }
+      .shadow-lg {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      }
+      .shadow-xl {
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+      .shadow-2xl {
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      }
+
+      /* Animations de survol */
+      .transform {
+        transition: transform 0.3s ease-in-out;
+      }
+      .hover\:scale-105:hover {
+        transform: scale(1.05);
+      }
+      .hover\:-translate-y-1:hover {
+        transform: translateY(-0.25rem);
+      }
+
+      /* Arrière-plan pour la page d'accueil */
+      #home-page-bg {
+        background-image: url("./images/hotel-lobby.jpg"); /* Chemin relatif pour l'image locale */
+        background-size: cover;
+        background-position: center;
+        opacity: 0.2; /* Opacité légèrement réduite */
+        filter: blur(5px); /* Flou plus prononcé */
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+      }
+
+      /* Styles pour le lien de navigation actif */
+      .nav-item.active .nav-link {
+        background-color: #a21caf; /* Couleur de fond active */
+        color: #fff; /* Couleur de texte active */
+        border-radius: 0.75rem; /* Coins arrondis */
+      }
+      /* Style pour le navbar-brand actif */
+      .navbar-brand.active {
+        background-color: #a21caf; /* Couleur de fond active */
+        color: #fff; /* Couleur de texte active */
+        border-radius: 0.75rem; /* Coins arrondis */
+        padding: 0.5rem 1rem; /* Ajustez le padding pour qu'il corresponde aux nav-link */
+      }
+
+      /* Ajustements spécifiques pour les cartes sur mobile et desktop */
+      @media (min-width: 768px) {
+        .card.h-100.d-flex.flex-column.flex-md-row {
+          flex-direction: row !important; /* Force la disposition en ligne sur desktop */
+        }
+        .card.h-100.d-flex.flex-column.flex-md-row img {
+          width: 40% !important; /* L'image prend 40% de la largeur sur desktop */
+          height: auto !important; /* Hauteur automatique */
+        }
+        .card.h-100.d-flex.flex-column.flex-md-row .card-body {
+          width: 60% !important; /* Le corps prend 60% de la largeur sur desktop */
+        }
+      }
+      @media (max-width: 767.98px) {
+        .card.h-100.d-flex.flex-column.flex-md-row {
+          flex-direction: column !important; /* Force la disposition en colonne sur mobile */
+        }
+        .card.h-100.d-flex.flex-column.flex-md-row img {
+          width: 100% !important; /* L'image prend toute la largeur sur mobile */
+          height: 250px !important; /* Hauteur fixe pour les images de liste sur mobile */
+        }
+        .card.h-100.d-flex.flex-column.flex-md-row .card-body {
+          width: 100% !important; /* Le corps prend toute la largeur sur mobile */
+        }
+      }
+
+      /* Pied de page plus compact */
+      #footer {
+        padding: 1.5rem 1rem; /* Moins de padding */
+      }
+      #footer p.fs-5 {
+        font-size: 1rem !important; /* Taille de police légèrement plus petite */
+        margin-bottom: 0.5rem; /* Réduit la marge */
+      }
+      #footer p.fs-6 {
+        font-size: 0.875rem !important; /* Encore plus petit */
+        margin-bottom: 0.5rem;
+      }
+      #footer p.mb-4 {
+        margin-bottom: 1rem !important; /* Réduit la marge pour le paragraphe de contact */
+      }
+      #footer .text-sm {
+        font-size: 0.75rem !important; /* Copyright encore plus petit */
+      }
+      #footer .nav-link.text-secondary {
+        font-size: 0.9rem !important; /* Liens de nav du footer plus petits */
+        margin-right: 0.75rem !important; /* Ajuste l'espacement */
+      }
+      #footer .nav-link.mb-2 {
+        margin-bottom: 0.5rem !important;
+      }
+
+      /* Optimisation pour l'impression de la facture */
+      @media print {
+        body {
+          background-color: #fff !important;
+          color: #000 !important;
+        } /* Fond blanc, texte noir */
+        #header,
+        #footer,
+        .no-print,
+        .main-content .container > .card:not(#invoice-card) {
+          display: none !important; /* Cache l'en-tête, le pied de page, les éléments non imprimables et les cartes non-facture */
+        }
+        .main-content {
+          padding: 0 !important; /* Pas de padding en impression */
+          margin: 0 !important;
+          width: 100% !important;
+          max-width: 100% !important;
+        }
+        .container {
+          box-shadow: none !important;
+          border: none !important;
+          padding: 0 !important;
+          margin: 0 !important;
+        }
+        .card {
+          box-shadow: none !important;
+          border: none !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          width: 100% !important;
+          max-width: 100% !important;
+        }
+        h1,
+        h2,
+        h3,
+        p,
+        span,
+        th,
+        td,
+        a {
+          color: black !important;
+        } /* Assure que tout le texte est noir */
+        table {
+          width: 100% !important;
+          border-collapse: collapse;
+        }
+        th,
+        td {
+          border: 1px solid #dee2e6 !important;
+          padding: 0.75rem !important;
+        } /* Ajoute des bordures de tableau */
+        thead {
+          background-color: #e9ecef !important;
+        } /* Fond d'en-tête de tableau */
+        .bg-fuchsia-100 {
+          background-color: #e9ecef !important;
+        }
+        .bg-fuchsia-50 {
+          background-color: #f8f9fa !important;
+        } /* Fond clair pour les sections résumées */
+        .border-fuchsia-200 {
+          border-color: #adb5bd !important;
+        } /* Bordures plus sombres pour l'impression */
+        .rounded-lg,
+        .rounded-xl {
+          border-radius: 0 !important;
+        } /* Supprime les coins arrondis pour une facture plus "document" */
+        .fs-1,
+        .fs-2,
+        .fs-3,
+        .fs-4,
+        .fs-5,
+        .fs-6 {
+          font-size: inherit !important;
+        } /* Réinitialise la taille de police pour l'impression si nécessaire */
+        .fw-bold,
+        .fw-bolder,
+        .fw-semibold {
+          font-weight: bold !important;
+        } /* Assure la graisse des polices */
+      }
+    </style>
+  </head>
+  <body>
+    <header
+      class="bg-gradient-to-r from-fuchsia-600 to-purple-700 p-4 shadow-lg"
+      id="header"
+    >
+      <nav class="container navbar navbar-expand-lg navbar-dark">
+        <a
+          class="navbar-brand fs-3 fw-bold font-inter text-white"
+          href="#"
+          onclick="navigate('home', this)"
+          data-page="home"
+        >
+          <i class="fas fa-hotel me-2"></i> Réservations d'hôtel
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto">
+            <!-- Main navigation links -->
+            <li class="nav-item">
+              <a
+                class="nav-link text-white hover:text-fuchsia-200 transition-all duration-300 fs-5 py-2 px-3 rounded-lg hover:bg-fuchsia-700 d-flex align-items-center"
+                href="#"
+                onclick="navigate('rooms', this)"
+                data-page="rooms"
+              >
+                <i class="fas fa-bed me-2"></i> Chambres
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link text-white hover:text-fuchsia-200 transition-all duration-300 fs-5 py-2 px-3 rounded-lg hover:bg-fuchsia-700 d-flex align-items-center"
+                href="#"
+                onclick="navigate('gallery', this)"
+                data-page="gallery"
+              >
+                <i class="fas fa-images me-2"></i> Galerie
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link text-white hover:text-fuchsia-200 transition-all duration-300 fs-5 py-2 px-3 rounded-lg hover:bg-fuchsia-700 d-flex align-items-center"
+                href="#"
+                onclick="navigate('contact', this)"
+                data-page="contact"
+              >
+                <i class="fas fa-envelope me-2"></i> Contact
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link text-white hover:text-fuchsia-200 transition-all duration-300 fs-5 py-2 px-3 rounded-lg hover:bg-fuchsia-700 d-flex align-items-center"
+                href="#"
+                onclick="navigate('reviews', this)"
+                data-page="reviews"
+              >
+                <i class="fas fa-star me-2"></i> Avis
+              </a>
+            </li>
+          </ul>
+
+          <ul class="navbar-nav">
+            <!-- User-specific / Auth links -->
+            <!-- Nouveau menu déroulant "Mon Compte" -->
+            <li class="nav-item dropdown d-none" id="account-dropdown-nav-item">
+              <a
+                class="nav-link dropdown-toggle text-white hover:text-fuchsia-200 transition-all duration-300 fs-5 py-2 px-3 rounded-lg hover:bg-fuchsia-700 d-flex align-items-center"
+                href="#"
+                id="navbarDropdown"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <i class="fas fa-user-circle me-2"></i> Mon Compte
+              </a>
+              <ul
+                class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-3 animate-scale-in"
+                aria-labelledby="navbarDropdown"
+              >
+                <li>
+                  <a
+                    class="dropdown-item fs-5 py-2 px-3 rounded-lg hover:bg-fuchsia-100 text-fuchsia-700 d-flex align-items-center"
+                    href="#"
+                    onclick="navigate('profile', null)"
+                  >
+                    <i class="fas fa-user me-2"></i> Mon Profil
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item fs-5 py-2 px-3 rounded-lg hover:bg-fuchsia-100 text-fuchsia-700 d-flex align-items-center"
+                    href="#"
+                    onclick="navigate('dashboard', null)"
+                  >
+                    <i class="fas fa-chart-line me-2"></i> Tableau de Bord
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item fs-5 py-2 px-3 rounded-lg hover:bg-fuchsia-100 text-fuchsia-700 d-flex align-items-center"
+                    href="#"
+                    onclick="navigate('my-reservations', null)"
+                  >
+                    <i class="fas fa-calendar-check me-2"></i> Mes réservations
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item fs-5 py-2 px-3 rounded-lg hover:bg-fuchsia-100 text-fuchsia-700 d-flex align-items-center"
+                    href="#"
+                    onclick="navigate('invoice', null)"
+                  >
+                    <i class="fas fa-file-invoice me-2"></i> Facture
+                  </a>
+                </li>
+              </ul>
+            </li>
+
+            <li class="nav-item d-flex align-items-center">
+              <span
+                class="text-white fs-5 py-2 px-3 d-none"
+                id="welcome-message"
+              ></span>
+              <!-- Hidden by default -->
+              <div
+                class="d-flex align-items-center"
+                id="auth-buttons-container"
+              >
+                <a
+                  class="nav-link text-white hover:text-fuchsia-200 transition-all duration-300 fs-5 py-2 px-3 rounded-lg hover:bg-fuchsia-700 d-flex align-items-center"
+                  href="#"
+                  onclick="navigate('login', this)"
+                  data-page="login"
+                  id="login-link"
+                >
+                  <i class="fas fa-sign-in-alt me-2"></i> Connexion
+                </a>
+                <a
+                  class="btn bg-fuchsia-500 hover:bg-fuchsia-600 text-white fs-5 py-2 px-4 rounded-pill shadow-lg transform hover:scale-105 transition-all duration-300 d-flex align-items-center ms-2"
+                  href="#"
+                  onclick="navigate('register', this)"
+                  data-page="register"
+                  id="register-link"
+                >
+                  <i class="fas fa-user-plus me-2"></i> Inscription
+                </a>
+                <button
+                  class="btn bg-danger hover:bg-red-600 text-white fs-5 py-2 px-4 rounded-pill shadow-lg transform hover:scale-105 transition-all duration-300 d-flex align-items-center ms-2 d-none"
+                  onclick="handleLogout()"
+                  id="logout-button"
+                >
+                  <i class="fas fa-sign-out-alt me-2"></i> Déconnexion
+                </button>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </header>
+
+    <div class="main-content" id="app-root">
+      <!-- Le contenu sera injecté ici par JavaScript -->
+    </div>
+
+    <footer class="bg-dark text-white py-3 px-3 mt-auto" id="footer">
+      <div class="container text-center">
+        <p class="fs-6 mb-1">
+          Hôtel Royal - Votre destination de luxe à Bamako.
+        </p>
+        <p class="fs-7 mb-1">123 Rue Bamako, Mali</p>
+        <p class="fs-7 mb-2">
+          Contactez-nous : contact@hotelroyal.com | +223 97 34 56 78
+        </p>
+        <nav class="d-flex justify-content-center flex-wrap">
+          <a
+            class="text-secondary hover:text-white transition-all duration-300 me-2 mb-1 mb-sm-0 fs-7"
+            href="#"
+            onclick="navigate('home', this)"
+            data-page="home"
+            >Accueil</a
+          >
+          <a
+            class="text-secondary hover:text-white transition-all duration-300 me-2 mb-1 mb-sm-0 fs-7"
+            href="#"
+            onclick="navigate('rooms', this)"
+            data-page="rooms"
+            >Chambres</a
+          >
+          <a
+            class="text-secondary hover:text-white transition-all duration-300 me-2 mb-1 mb-sm-0 fs-7"
+            href="#"
+            onclick="navigate('gallery', this)"
+            data-page="gallery"
+            >Galerie</a
+          >
+          <a
+            class="text-secondary hover:text-white transition-all duration-300 me-2 mb-1 mb-sm-0 fs-7"
+            href="#"
+            onclick="navigate('my-reservations', this)"
+            data-page="my-reservations"
+            >Mes Réservations</a
+          >
+          <a
+            class="text-secondary hover:text-white transition-all duration-300 mb-1 mb-sm-0 fs-7"
+            href="#"
+            onclick="navigate('dashboard', this)"
+            data-page="dashboard"
+            >Tableau de Bord</a
+          >
+        </nav>
+        <p class="mt-2 text-sm text-secondary">
+          &copy; <span id="current-year"></span> Hôtel Royal. Tous droits
+          réservés.
+        </p>
+      </div>
+    </footer>
+
+    <!-- Confirmation Modal Structure -->
+    <div
+      id="confirmationModal"
+      class="modal fade"
+      tabindex="-1"
+      aria-labelledby="confirmationModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 shadow-xl">
+          <div class="modal-header bg-danger-subtle border-0 rounded-top-4">
+            <h5
+              class="modal-title fs-4 fw-bold text-danger-emphasis"
+              id="confirmationModalLabel"
+            >
+              Confirmation d'annulation
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body p-4 fs-5 text-secondary-emphasis">
+            Êtes-vous sûr de vouloir annuler cette réservation ?
+          </div>
+          <div class="modal-footer border-0 rounded-bottom-4">
+            <button
+              type="button"
+              class="btn btn-secondary py-2 px-4 rounded-pill fs-5"
+              data-bs-dismiss="modal"
+            >
+              Non
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger py-2 px-4 rounded-pill fs-5"
+              id="confirmCancelBtn"
+            >
+              Oui, Annuler
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle (Popper inclus) -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9Ohj7C9S9k/jpcW8q2h42j"
+      crossorigin="anonymous"
+    ></script>
+
+    <script>
+      // URL de base de votre API PHP
+      // IMPORTANT : Ce chemin DOIT correspondre EXACTEMENT au nom du dossier de votre projet
+      // sur votre serveur XAMPP (dans htdocs).
+      // Assurez-vous que le dossier principal de votre projet dans htdocs s'appelle bien 'hotel-royal-app'
+      const API_BASE_URL = "http://localhost/hotel-royal-app/";
+
+      // État global de l'application
+      window.appState = {
+        currentUser: null,
+        rooms: [],
+        reservations: [],
+        selectedRoom: null,
+        currentReservation: null, // Utilisé pour afficher la dernière réservation dans la page de confirmation/facture
+        reviews: [], // Ajout de l'état pour les avis
+      };
+
+      const appRoot = document.getElementById("app-root");
+      const welcomeMessageSpan = document.getElementById("welcome-message");
+      const accountDropdownNavItem = document.getElementById(
+        "account-dropdown-nav-item"
+      );
+      const loginLink = document.getElementById("login-link");
+      const registerLink = document.getElementById("register-link");
+      const logoutButton = document.getElementById("logout-button");
+
+      // --- Fonctions utilitaires ---
+      function saveUserToLocalStorage(user) {
+        localStorage.setItem("currentUser", JSON.stringify(user));
+      }
+
+      function loadUserFromLocalStorage() {
+        const storedUser = localStorage.getItem("currentUser");
+        if (storedUser) {
+          window.appState.currentUser = JSON.parse(storedUser);
+        }
+      }
+
+      function clearUserFromLocalStorage() {
+        localStorage.removeItem("currentUser");
+        window.appState.currentUser = null;
+      }
+
+      function calculateDays(checkInDateStr, checkOutDateStr) {
+        if (!checkInDateStr || !checkOutDateStr) return 0;
+        const start = new Date(checkInDateStr);
+        const end = new Date(checkOutDateStr);
+        const diffTime = Math.abs(end - start);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        return diffDays > 0 ? diffDays : 0;
+      }
+
+      function showMessage(elementId, message, type = "success") {
+        const element = document.getElementById(elementId);
+        if (element) {
+          element.textContent = message;
+          element.className = `alert mt-4 text-center ${
+            type === "success" ? "alert-success" : "alert-danger"
+          } animate-scale-in`;
+          element.style.display = "block";
+          setTimeout(() => {
+            element.style.display = "none";
+          }, 3000);
+        }
+      }
+
+      function updateAuthUI() {
+        if (window.appState.currentUser) {
+          welcomeMessageSpan.textContent = `Bienvenue, ${window.appState.currentUser.username}!`;
+          welcomeMessageSpan.classList.remove("d-none");
+
+          accountDropdownNavItem.classList.remove("d-none");
+
+          loginLink.classList.add("d-none");
+          registerLink.classList.add("d-none");
+          logoutButton.classList.remove("d-none");
+        } else {
+          welcomeMessageSpan.textContent = "";
+          welcomeMessageSpan.classList.add("d-none");
+
+          accountDropdownNavItem.classList.add("d-none");
+
+          loginLink.classList.remove("d-none");
+          registerLink.classList.remove("d-none");
+          logoutButton.classList.add("d-none");
+        }
+      }
+
+      // --- Fonctions d'API PHP ---
+
+      async function fetchRooms() {
+        try {
+          const response = await fetch(`${API_BASE_URL}rooms.php`);
+          // Vérifiez si la réponse est OK (statut 200) avant de tenter de la parser en JSON
+          if (!response.ok) {
+            const errorText = await response.text();
+            console.error(
+              `Erreur HTTP: ${response.status} - ${response.statusText}`,
+              errorText
+            );
+            throw new Error(
+              `Erreur du serveur: ${response.status} ${response.statusText}`
+            );
+          }
+          const result = await response.json();
+          if (result.success) {
+            // Adapter la structure de l'image pour correspondre à ce que le frontend attend
+            window.appState.rooms = result.rooms.map((room) => {
+              // Ensure images is an array, default to empty if null/invalid
+              const imagesArray = Array.isArray(room.images) ? room.images : [];
+              return {
+                ...room,
+                images: imagesArray, // Store the full array
+                // Use the first image or a fallback
+                imageUrl:
+                  imagesArray.length > 0
+                    ? imagesArray[0]
+                    : "https://placehold.co/800x600/e2e8f0/2d3748?text=Image+Non+Trouvée",
+              };
+            });
+          } else {
+            console.error(
+              "Erreur lors du chargement des chambres:",
+              result.message
+            );
+            showMessage(
+              "app-root",
+              "Erreur lors du chargement des chambres: " + result.message,
+              "danger"
+            );
+          }
+        } catch (error) {
+          console.error(
+            "Erreur réseau ou JSON lors du chargement des chambres:",
+            error
+          );
+          showMessage(
+            "app-root",
+            "Erreur réseau. Impossible de charger les chambres. " +
+              error.message,
+            "danger"
+          );
+        }
+      }
+
+      async function fetchUserReservations(userId) {
+        if (!userId) {
+          // Si pas d'ID utilisateur, effacer les réservations et sortir
+          window.appState.reservations = [];
+          return [];
+        }
+        try {
+          const response = await fetch(
+            `${API_BASE_URL}reservations.php?user_id=${userId}`
+          );
+          if (!response.ok) {
+            const errorText = await response.text();
+            console.error(
+              `Erreur HTTP: ${response.status} - ${response.statusText}`,
+              errorText
+            );
+            throw new Error(
+              `Erreur du serveur: ${response.status} ${response.statusText}`
+            );
+          }
+          const result = await response.json();
+          if (result.success) {
+            window.appState.reservations = result.reservations;
+            return result.reservations;
+          } else {
+            console.error(
+              "Erreur lors du chargement des réservations:",
+              result.message
+            );
+            showMessage(
+              "app-root",
+              "Erreur lors du chargement des réservations: " + result.message,
+              "danger"
+            );
+            return [];
+          }
+        } catch (error) {
+          console.error(
+            "Erreur réseau ou JSON lors du chargement des réservations:",
+            error
+          );
+          showMessage(
+            "app-root",
+            "Erreur réseau. Impossible de charger vos réservations. " +
+              error.message,
+            "danger"
+          );
+          return [];
+        }
+      }
+
+      async function fetchReviews() {
+        try {
+          const response = await fetch(`${API_BASE_URL}reviews_api.php`);
+          if (!response.ok) {
+            const errorText = await response.text();
+            console.error(
+              `Erreur HTTP: ${response.status} - ${response.statusText}`,
+              errorText
+            );
+            throw new Error(
+              `Erreur du serveur: ${response.status} ${response.statusText}`
+            );
+          }
+          const result = await response.json();
+          if (result.success) {
+            window.appState.reviews = result.reviews;
+          } else {
+            console.error(
+              "Erreur lors du chargement des avis:",
+              result.message
+            );
+            showMessage(
+              "app-root",
+              "Erreur lors du chargement des avis: " + result.message,
+              "danger"
+            );
+          }
+        } catch (error) {
+          console.error(
+            "Erreur réseau ou JSON lors du chargement des avis:",
+            error
+          );
+          showMessage(
+            "app-root",
+            "Erreur réseau. Impossible de charger les avis. " + error.message,
+            "danger"
+          );
+        }
+      }
+
+      // --- Navigation entre les pages ---
+      async function navigate(pageName, clickedElement = null, data = null) {
+        // Effacer le contenu actuel seulement si la page change,
+        // ou si on navigue vers un détail de chambre avec des données différentes.
+        if (
+          window.appState.currentPage !== pageName ||
+          (data && window.appState.selectedRoom !== data)
+        ) {
+          appRoot.innerHTML = "";
+        }
+        window.appState.currentPage = pageName; // Mettre à jour l'état global
+
+        let targetElementForActiveState = null;
+
+        if (clickedElement) {
+          // Si un lien de navigation direct a été cliqué (depuis l'en-tête ou le pied de page)
+          targetElementForActiveState = clickedElement;
+        } else {
+          // Navigation automatique (par exemple, après connexion, soumission de formulaire, etc.)
+          // Trouver le lien correspondant dans la navigation principale par son attribut data-page
+          if (pageName === "home") {
+            // Gestion spéciale pour la marque/logo si elle sert de lien 'home'
+            targetElementForActiveState = document.querySelector(
+              '.navbar-brand[data-page="home"]'
+            );
+          } else {
+            targetElementForActiveState = document.querySelector(
+              `#navbarNav .nav-item a[data-page="${pageName}"]`
+            );
+          }
+        }
+
+        // Supprimer la classe active de tous les éléments de navigation principaux
+        document.querySelectorAll("#navbarNav .nav-item").forEach((item) => {
+          item.classList.remove("active");
+        });
+        // Supprimer également la classe active du marque si elle est actuellement active
+        const currentActiveBrand = document.querySelector(
+          ".navbar-brand.active"
+        );
+        if (currentActiveBrand) {
+          currentActiveBrand.classList.remove("active");
+        }
+
+        // Ajouter la classe active à l'élément cible déterminé
+        if (targetElementForActiveState) {
+          if (targetElementForActiveState.classList.contains("navbar-brand")) {
+            targetElementForActiveState.classList.add("active");
+          } else {
+            // Pour les liens de navigation généraux, assurez-vous que le parent .nav-item reçoit 'active'
+            const parentNavItem =
+              targetElementForActiveState.closest(".nav-item");
+            if (parentNavItem) {
+              parentNavItem.classList.add("active");
+            }
+          }
+        }
+
+        // Recharger les données depuis le backend à chaque navigation pertinente
+        if (
+          [
+            "rooms",
+            "room-detail",
+            "my-reservations",
+            "dashboard",
+            "profile",
+            "invoice",
+            "reservation-confirmation",
+          ].includes(pageName)
+        ) {
+          await fetchRooms();
+          if (window.appState.currentUser) {
+            await fetchUserReservations(window.appState.currentUser.id);
+          }
+        }
+        // Spécifique pour les avis
+        if (pageName === "reviews") {
+          await fetchReviews();
+        }
+
+        switch (pageName) {
+          case "home":
+            renderHome();
+            break;
+          case "login":
+            renderAuthForm("login");
+            break;
+          case "register":
+            renderAuthForm("register");
+            break;
+          case "rooms":
+            renderRoomList();
+            break;
+          case "room-detail":
+            window.appState.selectedRoom = data;
+            renderRoomDetail();
+            break;
+          case "reservation-confirmation":
+            renderReservationConfirmation();
+            break;
+          case "invoice":
+            renderInvoice();
+            break;
+          case "my-reservations":
+            renderMyReservations();
+            break;
+          case "dashboard":
+            renderDashboard();
+            break;
+          case "gallery":
+            renderGallery();
+            break;
+          case "contact":
+            renderContact();
+            break;
+          case "reviews":
+            renderReviews();
+            break;
+          case "profile":
+            renderProfile();
+            break;
+          default:
+            renderHome();
+        }
+        window.scrollTo(0, 0); // Remonter en haut de la page au changement
+      }
+
+      // --- Fonctions de rendu pour chaque page ---
+
+      function renderHome() {
+        appRoot.innerHTML = `
+                             <div class="position-relative overflow-hidden d-flex align-items-center justify-content-center" style="min-height: calc(100vh - 120px);">
+                                 <div id="home-page-bg"></div>
+                                 <div class="container text-center position-relative z-1 p-4">
+                                     <div class="card p-5 rounded-4 shadow-2xl border-0 bg-white bg-opacity-90 animate-fade-in-down" style="max-width: 800px; margin: auto;">
+                                         <h2 class="display-3 fw-bolder fw-bolder mb-4">
+                                            <img src="images/image-hotel.png" alt="Logo Hôtel Royal" style="height:80px;vertical-align:middle;margin-right:14px;">
+                                             Bienvenue à <span id="hotel-name" class="text-gradient">Hôtel Royal <span class="text-purple-600">Bamako</span></span>
+                                         </h2>
+                                         <p class="lead text-secondary-emphasis mb-5 fs-4">
+                                             Découvrez une sélection de chambres exceptionnelles et réservez votre séjour parfait en toute simplicité. Que vous soyez en voyage d'affaires ou en vacances, nous avons la chambre idéale pour vous offrir un confort inégalé et des souvenirs mémorables.
+                                         </p>
+                                         <button class="btn bg-fuchsia-600 hover:bg-fuchsia-700 text-white fw-bold py-3 px-5 rounded-pill fs-4 shadow-lg transform hover:-translate-y-1 transition-all duration-300" onclick="navigate('rooms', null)">
+                                             <i class="fas fa-arrow-right me-2"></i> Voir nos chambres
+                                         </button>
+                                     </div>
+                                 </div>
+                             </div>
+                         `;
+      }
+
+      async function renderAuthForm(type) {
+        appRoot.innerHTML = `
+                             <div class="d-flex align-items-center justify-content-center bg-light p-4" style="min-height: calc(100vh - 120px);">
+                                 <div class="card p-5 rounded-4 shadow-xl w-100 border-0 bg-white animate-scale-in" style="max-width: 500px;">
+                                     <h2 class="fs-1 fw-bolder text-fuchsia-700 text-center mb-5">
+                                         ${
+                                           type === "login"
+                                             ? "Connexion"
+                                             : "Inscription"
+                                         }
+                                     </h2>
+                                     <form id="auth-form" class="row g-4">
+                                         <div class="col-12">
+                                             <label for="email" class="form-label fs-5 fw-medium text-secondary-emphasis">Email</label>
+                                             <input type="email" id="email" class="form-control form-control-lg rounded-3 shadow-sm" placeholder="Entrez votre email" required>
+                                         </div>
+                                         <div class="col-12">
+                                             <label for="password" class="form-label fs-5 fw-medium text-secondary-emphasis">Mot de passe</label>
+                                             <input type="password" id="password" class="form-control form-control-lg rounded-3 shadow-sm" placeholder="Entrez votre mot de passe" required>
+                                         </div>
+                                          ${
+                                            type === "register"
+                                              ? `
+                                         <div class="col-12">
+                                             <label for="username" class="form-label fs-5 fw-medium text-secondary-emphasis">Nom d'utilisateur</label>
+                                             <input type="text" id="username" class="form-control form-control-lg rounded-3 shadow-sm" placeholder="Entrez votre nom d'utilisateur" required>
+                                         </div>
+                                         `
+                                              : ""
+                                          }
+                                         <div class="col-12">
+                                             <div id="auth-message" class="alert text-center mt-3" style="display:none;"></div>
+                                         </div>
+                                         <div class="col-12">
+                                             <button type="submit" class="btn bg-fuchsia-600 hover:bg-fuchsia-700 text-white fw-bold py-3 px-5 rounded-pill fs-4 w-100 shadow-md transform hover:scale-105 transition-all duration-300">
+                                                 ${
+                                                   type === "login"
+                                                     ? "Se connecter"
+                                                     : "S'inscrire"
+                                                 }
+                                             </button>
+                                         </div>
+                                     </form>
+
+             <div class="mt-5 text-center text-secondary fs-5">
+               ${
+                 type === "register"
+                   ? `
+                     <div class="d-flex flex-column flex-md-row justify-content-center align-items-center gap-3">
+                       <button type="button" class="btn btn-outline-danger fw-bold py-2 px-4 rounded-pill fs-5 shadow-md transform hover:scale-105 transition-all duration-300"
+                         onclick="handleGoogleLogin()">
+                         <i class="fab fa-google me-2"></i> Continuer avec Google
+                       </button>
+                       <a href="#" onclick="navigate('login', this)" class="text-fuchsia-600 fw-bold text-decoration-none hover:text-fuchsia-800 transition-all duration-200 ms-2">
+                         Se connecter ici
+                       </a>
+                     </div>
+                   `
+                   : `
+                     <p>
+                       <a href="#" onclick="navigate('register', this)" class="text-fuchsia-600 fw-bold text-decoration-none hover:text-fuchsia-800 transition-all duration-200">
+                         S'inscrire ici
+                       </a>
+                     </p>
+                   `
+               }
+             </div>
+                                     </div>
+                                 </div>
+                             </div>
+                         `;
+        document
+          .getElementById("auth-form")
+          .addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+            if (type === "login") {
+              await handleLogin(email, password);
+            } else {
+              const username = document.getElementById("username").value;
+              await handleRegister(email, password, username);
+            }
+          });
+      }
+
+      async function handleLogin(email, password) {
+        try {
+          const response = await fetch(`${API_BASE_URL}auth.php`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "login", email, password }),
+          });
+          if (!response.ok) {
+            const errorText = await response.text();
+            console.error(
+              `Erreur HTTP: ${response.status} - ${response.statusText}`,
+              errorText
+            );
+            throw new Error(
+              `Erreur du serveur: ${response.status} ${response.statusText}`
+            );
+          }
+          const result = await response.json();
+          if (result.success) {
+            window.appState.currentUser = result.user;
+            saveUserToLocalStorage(result.user); // Stocke l'utilisateur dans localStorage
+            updateAuthUI();
+            showMessage("auth-message", result.message, "success");
+            setTimeout(() => navigate("rooms", null), 1500); // Redirige après succès
+          } else {
+            showMessage("auth-message", result.message, "danger");
+          }
+        } catch (error) {
+          console.error("Login failed:", error);
+          showMessage(
+            "auth-message",
+            "Erreur réseau ou du serveur lors de la connexion. " +
+              error.message,
+            "danger"
+          );
+        }
+      }
+
+      async function handleRegister(email, password, username) {
+        try {
+          const response = await fetch(`${API_BASE_URL}auth.php`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "register",
+              email,
+              password,
+              username,
+            }),
+          });
+          if (!response.ok) {
+            const errorText = await response.text();
+            console.error(
+              `Erreur HTTP: ${response.status} - ${response.statusText}`,
+              errorText
+            );
+            throw new Error(
+              `Erreur du serveur: ${response.status} ${response.statusText}`
+            );
+          }
+          const result = await response.json();
+          if (result.success) {
+            showMessage(
+              "auth-message",
+              result.message + " Veuillez vous connecter.",
+              "success"
+            );
+            // Après l'inscription, redirigez vers la page de connexion
+            setTimeout(() => {
+              navigate("login", null);
+            }, 1500);
+          } else {
+            showMessage("auth-message", result.message, "danger");
+          }
+        } catch (error) {
+          console.error("Registration failed:", error);
+          showMessage(
+            "auth-message",
+            "Erreur réseau ou du serveur lors de l'inscription. " +
+              error.message,
+            "danger"
+          );
+        }
+      }
+
+      async function handleLogout() {
+        clearUserFromLocalStorage(); // Efface l'utilisateur du localStorage
+        updateAuthUI();
+        navigate("home", null); // Active le lien "Accueil" après la déconnexion
+        showMessage(
+          "app-root",
+          "Vous avez été déconnecté avec succès.",
+          "success"
+        );
+      }
+
+      // ...existing code...
+      function renderRoomList() {
+        if (!window.appState.currentUser) {
+          appRoot.innerHTML = `
+                   <div class="d-flex flex-column align-items-center justify-content-center bg-danger-subtle p-4 text-danger-emphasis fw-bold fs-4 text-center" style="min-height: calc(100vh - 120px);">
+                     <div class="card p-5 rounded-4 shadow-md border border-danger-subtle bg-white animate-scale-in" style="max-width: 600px;">
+                       <p class="mb-4">Vous devez être connecté pour voir les chambres.</p>
+                       <button class="btn btn-danger text-white py-3 px-5 rounded-pill fs-5 shadow-md transform hover:scale-105 transition-all duration-300" onclick="navigate('login', null)">
+                         <i class="fas fa-sign-in-alt me-2"></i> Se connecter
+                       </button>
+                     </div>
+                   </div>
+                 `;
+          return;
+        }
+
+        // Affiche toutes les chambres, sans filtrer par disponibilité
+        const allRooms = window.appState.rooms;
+
+        let roomsHtml = "";
+        if (allRooms.length === 0) {
+          roomsHtml = `
+                   <div class="card p-5 rounded-4 shadow-xl text-center w-100 mx-auto border-0 bg-white animate-scale-in" style="max-width: 600px;">
+                     <p class="fs-4 text-secondary-emphasis mb-4">
+                       Désolé, aucune chambre n'est enregistrée pour le moment.
+                     </p>
+                     <button class="btn bg-fuchsia-600 hover:bg-fuchsia-700 text-white fw-bold py-3 px-5 rounded-pill fs-4 shadow-md transform hover:-translate-y-1 transition-all duration-300" onclick="navigate('home', null)">
+                       <i class="fas fa-home me-2"></i> Retour à l'accueil
+                     </button>
+                   </div>
+                 `;
+        } else {
+          roomsHtml = `
+                   <div class="row g-4 justify-content-center">
+                     ${allRooms
+                       .map(
+                         (room) => `
+                         <div class="col-12 col-lg-6">
+                           <div class="card h-100 rounded-4 shadow-xl overflow-hidden border-0 bg-white d-flex flex-column flex-md-row animate-scale-in hover:-translate-y-1 hover:shadow-2xl transition-all duration-300">
+                             <img src="${
+                               room.imageUrl
+                             }" class="card-img-top object-fit-cover w-100 w-md-50" alt="${
+                           room.name
+                         }" style="height: 400px;" onerror="this.onerror=null;this.src='https://placehold.co/800x600/e2e8f0/2d3748?text=Image+Non+Trouvée';">
+                             <div class="card-body p-4 d-flex flex-column w-100 w-md-50">
+                               <div>
+                                 <h5 class="card-title fs-3 fw-bold text-dark mb-2">${
+                                   room.name
+                                 }</h5>
+                                 <p class="card-text text-secondary-emphasis fs-5 mb-3">${
+                                   room.description
+                                 }</p>
+                               </div>
+                               <div class="d-flex justify-content-between align-items-center bg-light-subtle p-3 rounded-3 mb-4 mt-auto">
+                                 <span class="text-fuchsia-700 fs-2 fw-bolder">
+                                   ${
+                                     room.price
+                                   } € <span class="fs-5 fw-medium text-secondary">/ nuit</span>
+                                 </span>
+                                 <span class="badge ${
+                                   room.availability > 0
+                                     ? "bg-success-subtle text-success-emphasis"
+                                     : "bg-danger-subtle text-danger-emphasis"
+                                 } fs-5 fw-semibold px-3 py-2 rounded-pill">
+                                   ${
+                                     room.availability > 0
+                                       ? room.availability + " Disponible(s)"
+                                       : "Non disponible"
+                                   }
+                                 </span>
+                               </div>
+                               <button class="btn ${
+                                 room.availability === 0
+                                   ? "btn-secondary disabled"
+                                   : "bg-fuchsia-600 hover:bg-fuchsia-700 text-white"
+                               } fw-semibold py-3 px-4 rounded-pill fs-5 shadow-md transform hover:-translate-y-1 transition-all duration-300"
+                                 onclick="navigate('room-detail', null, window.appState.rooms.find(r => r.id === '${
+                                   room.id
+                                 }'))"
+                                 ${room.availability === 0 ? "disabled" : ""}>
+                                 Voir les détails
+                               </button>
+                             </div>
+                           </div>
+                         </div>
+                       `
+                       )
+                       .join("")}
+                   </div>
+                 `;
+        }
+
+        appRoot.innerHTML = `
+                 <div class="container py-5">
+                   <h2 class="display-3 fw-bolder text-purple-800 text-center mb-5 animate-fade-in-down">
+                     Nos Chambres
+                   </h2>
+                   ${roomsHtml}
+                 </div>
+               `;
+      }
+      // ...existing code...
+
+      function renderRoomDetail() {
+        const room = window.appState.selectedRoom;
+        if (!room) {
+          appRoot.innerHTML = `
+                                 <div class="d-flex flex-column align-items-center justify-content-center bg-warning-subtle p-4 text-warning-emphasis fw-bold fs-4 text-center" style="min-height: calc(100vh - 120px);">
+                                     <div class="card p-5 rounded-4 shadow-md border border-warning-subtle bg-white animate-scale-in" style="max-width: 600px;">
+                                         <p class="mb-4">Aucune chambre sélectionnée.</p>
+                                         <button class="btn btn-warning text-white py-3 px-5 rounded-pill fs-5 shadow-md transform hover:scale-105 transition-all duration-300" onclick="navigate('rooms', null)">
+                                             <i class="fas fa-arrow-left me-2"></i> Retour aux chambres
+                                         </button>
+                                     </div>
+                                 </div>
+                             `;
+          return;
+        }
+
+        // Générer les slides du carrousel
+        // Utiliser room.imageUrl pour l'image principale, même si c'est un tableau de 1.
+        const carouselIndicators = room.images
+          .map(
+            (img, index) => `
+                             <button type="button" data-bs-target="#roomCarousel" data-bs-slide-to="${index}" ${
+              index === 0 ? 'class="active" aria-current="true"' : ""
+            } aria-label="Slide ${index + 1}"></button>
+                         `
+          )
+          .join("");
+
+        const carouselItems = room.images
+          .map(
+            (img, index) => `
+                             <div class="carousel-item ${
+                               index === 0 ? "active" : ""
+                             }">
+                                 <img src="${img}" class="d-block w-100 rounded-4" alt="${
+              room.name
+            } image ${
+              index + 1
+            }" style="height: 700px; object-fit: cover;" onerror="this.onerror=null;this.src='https://placehold.co/800x600/e2e8f0/2d3748?text=Image+Non+Trouvée';">
+                             </div>
+                         `
+          )
+          .join("");
+
+        appRoot.innerHTML = `
+                             <div class="container py-5">
+                                 <div class="card p-5 rounded-4 shadow-xl overflow-hidden border-0 bg-white animate-scale-in">
+                                     <button class="btn btn-link text-fuchsia-600 hover:text-fuchsia-800 fw-bold fs-5 mb-4 d-flex align-items-center" onclick="navigate('rooms', null)">
+                                         <i class="fas fa-arrow-left me-2"></i> Retour aux chambres
+                                     </button>
+
+                                     <div class="row g-5">
+                                         <div class="col-12 col-lg-6 order-2 order-lg-1 d-flex align-items-center justify-content-center">
+                                             <!-- Carousel pour les images de la chambre -->
+                                             <div id="roomCarousel" class="carousel slide w-100 shadow-lg rounded-4" data-bs-ride="carousel">
+                                                 <div class="carousel-indicators">
+                                                     ${carouselIndicators}
+                                                 </div>
+                                                 <div class="carousel-inner">
+                                                     ${carouselItems}
+                                                 </div>
+                                                 <button class="carousel-control-prev" type="button" data-bs-target="#roomCarousel" data-bs-slide="prev">
+                                                     <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                                     <span class="visually-hidden">Précédent</span>
+                                                 </button>
+                                                 <button class="carousel-control-next" type="button" data-bs-target="#roomCarousel" data-bs-slide="next">
+                                                     <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                                     <span class="visually-hidden">Suivant</span>
+                                                 </button>
+                                             </div>
+                                         </div>
+                                         <div class="col-12 col-lg-6 order-1 order-lg-2">
+                                             <h2 class="display-4 fw-bolder text-fuchsia-800 mb-4">${
+                                               room.name
+                                             }</h2>
+                                             <p class="fs-5 text-secondary-emphasis mb-4">${
+                                               room.description
+                                             }</p>
+                                             <div class="d-flex justify-content-between align-items-center bg-fuchsia-50 p-4 rounded-3 mb-4 shadow-sm">
+                                                 <span class="text-fuchsia-700 fs-1 fw-bolder">
+                                                     ${
+                                                       room.price
+                                                     } € <span class="fs-4 fw-medium text-secondary">/ nuit</span>
+                                                 </span>
+                                                 <span class="badge ${
+                                                   room.availability > 0
+                                                     ? "bg-success-subtle text-success-emphasis"
+                                                     : "bg-danger-subtle text-danger-emphasis"
+                                                 } fs-4 fw-semibold px-4 py-2 rounded-pill">
+                                                     ${
+                                                       room.availability > 0
+                                                         ? `${room.availability} Disponible(s)`
+                                                         : "Non disponible"
+                                                     }
+                                                 </span>
+                                             </div>
+
+                                             <div class="row g-3 mb-4">
+                                                 <div class="col-12">
+                                                     <label for="check-in" class="form-label fs-5 fw-medium text-secondary-emphasis">Date d'arrivée</label>
+                                                     <input type="date" id="check-in" class="form-control form-control-lg rounded-3 shadow-sm" min="${
+                                                       new Date()
+                                                         .toISOString()
+                                                         .split("T")[0]
+                                                     }" required>
+                                                 </div>
+                                                 <div class="col-12">
+                                                     <label for="check-out" class="form-label fs-5 fw-medium text-secondary-emphasis">Date de départ</label>
+                                                     <input type="date" id="check-out" class="form-control form-control-lg rounded-3 shadow-sm" required>
+                                                 </div>
+                                             </div>
+
+                                             <div id="total-price-section" class="bg-purple-50 p-4 rounded-3 mb-4 shadow-sm" style="display: none;">
+                                                 <p class="text-purple-700 fs-4 fw-semibold text-center mb-2">
+                                                     Durée du séjour: <span class="fw-bold" id="num-nights"></span>
+                                                 </p>
+                                                 <p class="text-purple-800 fs-3 fw-bolder text-center">
+                                                     Coût total estimé: <span class="text-fuchsia-600" id="total-price-display"></span>
+                                                 </p>
+                                             </div>
+
+                                             <div id="room-detail-message" class="alert text-center mt-3" style="display:none;"></div>
+
+                                             <button id="book-now-btn" class="btn ${
+                                               room.availability === 0
+                                                 ? "btn-secondary disabled"
+                                                 : "bg-success hover:bg-green-700 text-white"
+                                             } fw-bold py-4 px-5 rounded-pill fs-3 w-100 shadow-lg transform hover:-translate-y-1 transition-all duration-300">
+                                                 ${
+                                                   room.availability === 0
+                                                     ? "Indisponible"
+                                                     : "Réserver maintenant"
+                                                 }
+                                             </button>
+                                         </div>
+                                     </div>
+                                 </div>
+                             </div>
+                         `;
+
+        const checkInInput = document.getElementById("check-in");
+        const checkOutInput = document.getElementById("check-out");
+        const totalPriceSection = document.getElementById(
+          "total-price-section"
+        );
+        const numNightsSpan = document.getElementById("num-nights");
+        const totalPriceDisplay = document.getElementById(
+          "total-price-display"
+        );
+        const bookNowBtn = document.getElementById("book-now-btn");
+
+        // Initialiser les dates
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const tomorrow = new Date(today);
+        tomorrow.setDate(today.getDate() + 1);
+        checkInInput.value = today.toISOString().split("T")[0];
+        checkOutInput.value = tomorrow.toISOString().split("T")[0];
+
+        function updatePriceDisplay() {
+          const numberOfNights = calculateDays(
+            checkInInput.value,
+            checkOutInput.value
+          );
+          const totalPrice = room.price * numberOfNights;
+
+          if (numberOfNights > 0) {
+            numNightsSpan.textContent = `${numberOfNights} nuit(s)`;
+            totalPriceDisplay.textContent = `${totalPrice} f`;
+            totalPriceSection.style.display = "block";
+            bookNowBtn.disabled = false;
+            bookNowBtn.classList.remove("btn-secondary", "disabled");
+            bookNowBtn.classList.add(
+              "bg-success",
+              "hover:bg-green-700",
+              "text-white"
+            );
+          } else {
+            totalPriceSection.style.display = "none";
+            bookNowBtn.disabled = true;
+            bookNowBtn.classList.add("btn-secondary", "disabled");
+            bookNowBtn.classList.remove(
+              "bg-success",
+              "hover:bg-green-700",
+              "text-white"
+            );
+          }
+        }
+
+        checkInInput.addEventListener("change", () => {
+          checkOutInput.min = checkInInput.value;
+          if (new Date(checkOutInput.value) <= new Date(checkInInput.value)) {
+            const nextDay = new Date(checkInInput.value);
+            nextDay.setDate(nextDay.getDate() + 1);
+            checkOutInput.value = nextDay.toISOString().split("T")[0];
+          }
+          updatePriceDisplay();
+        });
+        checkOutInput.addEventListener("change", updatePriceDisplay);
+
+        bookNowBtn.addEventListener("click", async () => {
+          await handleBookReservation(
+            room.id,
+            room.name,
+            room.imageUrl,
+            room.price,
+            checkInInput.value,
+            checkOutInput.value
+          );
+        });
+
+        // Calcul initial au chargement
+        updatePriceDisplay();
+      }
+
+      async function handleBookReservation(
+        roomId,
+        roomName,
+        imageUrl,
+        roomPrice,
+        checkInDateStr,
+        checkOutDateStr
+      ) {
+        if (!window.appState.currentUser || !window.appState.currentUser.id) {
+          showMessage(
+            "room-detail-message",
+            "Vous devez être connecté pour réserver une chambre.",
+            "danger"
+          );
+          return;
+        }
+
+        const room = window.appState.rooms.find((r) => r.id === roomId);
+        if (!room || room.availability <= 0) {
+          showMessage(
+            "room-detail-message",
+            "Cette chambre n'est plus disponible.",
+            "danger"
+          );
+          return;
+        }
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const checkIn = new Date(checkInDateStr);
+        const checkOut = new Date(checkOutDateStr);
+        checkIn.setHours(0, 0, 0, 0);
+        checkOut.setHours(0, 0, 0, 0);
+
+        if (checkIn < today) {
+          showMessage(
+            "room-detail-message",
+            "La date d'arrivée ne peut pas être dans le passé.",
+            "danger"
+          );
+          return;
+        }
+
+        if (checkOut <= checkIn) {
+          showMessage(
+            "room-detail-message",
+            "La date de départ doit être après la date d'arrivée.",
+            "danger"
+          );
+          return;
+        }
+
+        const numberOfNights = calculateDays(checkInDateStr, checkOutDateStr);
+        if (numberOfNights === 0) {
+          showMessage(
+            "room-detail-message",
+            "Veuillez sélectionner au moins une nuit.",
+            "danger"
+          );
+          return;
+        }
+        const totalPrice = roomPrice * numberOfNights;
+        console.log("checkOutDateStr envoyé :", checkOutDateStr);
+        const newReservationData = {
+          userId: window.appState.currentUser.id,
+          roomId: roomId,
+          roomName: roomName,
+          checkIn: checkInDateStr,
+          checkOut: checkOutDateStr,
+
+          numberOfNights: numberOfNights,
+          totalPrice: totalPrice,
+          status: "Confirmée", // Frontend envoie 'Confirmée', PHP le gère ou le convertit
+          imageUrl: imageUrl,
+        };
+
+        try {
+          // 1. Créer la réservation
+          const resResponse = await fetch(`${API_BASE_URL}reservations.php`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(newReservationData),
+          });
+          if (!resResponse.ok) {
+            // Vérifiez si la réponse HTTP est OK
+            const errorText = await resResponse.text();
+            console.error(
+              `Erreur HTTP: ${resResponse.status} - ${resResponse.statusText}`,
+              errorText
+            );
+            throw new Error(
+              resResponse.statusText ||
+                "Erreur lors de la création de la réservation sur le serveur."
+            );
+          }
+          const result = await resResponse.json();
+
+          if (result.success) {
+            newReservationData.id = result.reservation_id; // Récupérer l'ID de la réservation nouvellement créée
+            window.appState.currentReservation = newReservationData; // Set the current reservation for confirmation page
+            showMessage(
+              "room-detail-message",
+              "Votre réservation a été confirmée !",
+              "success"
+            );
+
+            // Mettre à jour l'état local des chambres et réservations après une opération réussie
+            await fetchRooms();
+            if (window.appState.currentUser) {
+              await fetchUserReservations(window.appState.currentUser.id);
+            }
+
+            setTimeout(() => {
+              navigate("reservation-confirmation", null); // Pas de lien direct dans la nav pour cette page
+            }, 1500);
+          } else {
+            throw new Error(
+              result.message || "Erreur lors de la création de la réservation."
+            );
+          }
+        } catch (error) {
+          console.error("Erreur lors de la réservation:", error);
+          showMessage(
+            "room-detail-message",
+            `Erreur lors de la réservation: ${error.message}`,
+            "danger"
+          );
+        }
+      }
+
+      function renderReservationConfirmation() {
+        const reservation = window.appState.currentReservation;
+        const currentUser = window.appState.currentUser;
+
+        if (!reservation || !currentUser) {
+          appRoot.innerHTML = `
+                                 <div class="d-flex flex-column align-items-center justify-content-center bg-danger-subtle p-4 text-danger-emphasis fw-bold fs-4 text-center" style="min-height: calc(100vh - 120px);">
+                                     <div class="card p-5 rounded-4 shadow-md border border-danger-subtle bg-white animate-scale-in" style="max-width: 600px;">
+                                         <p class="mb-4">Aucune réservation en cours à afficher.</p>
+                                         <button class="btn btn-danger text-white py-3 px-5 rounded-pill fs-5 shadow-md transform hover:scale-105 transition-all duration-300" onclick="navigate('rooms', null)">
+                                             <i class="fas fa-arrow-left me-2"></i> Retour aux chambres
+                                         </button>
+                                     </div>
+                                 </div>
+                             `;
+          return;
+        }
+
+        const checkInDate = new Date(reservation.checkIn);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const canCancel =
+          reservation.status === "Confirmée" && checkInDate > today; // Assuming reservation.status comes from PHP as 'Confirmée' or 'Annulée'
+
+        appRoot.innerHTML = `
+                             <div class="d-flex flex-column align-items-center justify-content-center bg-fuchsia-50 p-5" style="min-height: calc(100vh - 120px);">
+                                 <div class="card p-5 rounded-4 shadow-2xl text-center w-100 border-0 bg-white animate-scale-in" style="max-width: 900px;">
+                                     <h2 class="display-3 fw-bolder text-success mb-4">
+                                         Réservation Confirmée ! <i class="fas fa-check-circle text-success ms-3"></i>
+                                     </h2>
+                                     <p class="fs-4 text-secondary-emphasis mb-4">
+                                         Merci, <span class="fw-bold text-purple-700">${
+                                           currentUser.username
+                                         }</span> !
+                                     </p>
+                                     ${
+                                       reservation.imageUrl
+                                         ? `<img src="${reservation.imageUrl}" alt="${reservation.roomName}" class="img-fluid rounded-4 shadow-md mx-auto mb-4" style="max-width: 400px; height: 250px; object-fit: cover;" onerror="this.onerror=null;this.src='https://placehold.co/600x400/e2e8f0/2d3748?text=Image+Non+Trouvée';">`
+                                         : ""
+                                     }
+                                     <div class="list-group list-group-flush fs-4 text-secondary-emphasis mb-5">
+                                         <div class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center py-2"><span class="fw-bold text-fuchsia-600">Chambre :</span> <span>${
+                                           reservation.roomName
+                                         }</span></div>
+                                         <div class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center py-2"><span class="fw-bold text-fuchsia-600">Arrivée :</span> <span>${
+                                           reservation.checkIn
+                                         }</span></div>
+                                         <div class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center py-2"><span class="fw-bold text-fuchsia-600">Départ :</span> <span>${
+                                           reservation.checkOut
+                                         }</span></div>
+                                         <div class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center py-2"><span class="fw-bold text-fuchsia-600">Nuits :</span> <span>${
+                                           reservation.numberOfNights
+                                         }</span></div>
+                                         <div class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center py-2"><span class="fw-bold text-fuchsia-600">Coût Total :</span> <span class="text-success fw-bolder fs-3">${
+                                           reservation.totalPrice
+                                         } €</span></div>
+                                         <div class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center py-2"><span class="fw-bold text-fuchsia-600">Statut :</span> <span class="badge ${
+                                           reservation.status === "Confirmée"
+                                             ? "bg-success-subtle text-success-emphasis"
+                                             : reservation.status === "Annulée"
+                                             ? "bg-danger-subtle text-danger-emphasis"
+                                             : "bg-warning-subtle text-warning-emphasis"
+                                         } px-3 py-2 rounded-pill fs-5 fw-semibold">${
+          reservation.status
+        }</span></div>
+                                     </div>
+                                     <div class="d-flex flex-column flex-sm-row justify-content-center g-4">
+                                         <button class="btn bg-purple-600 hover:bg-purple-700 text-white fw-bold py-3 px-5 rounded-pill fs-4 shadow-md transform hover:-translate-y-1 transition-all duration-300 me-sm-3 mb-3 mb-sm-0" onclick="navigate('invoice', null)">
+                                             <i class="fas fa-file-invoice me-2"></i> Générer la facture
+                                         </button>
+                                         ${
+                                           canCancel
+                                             ? `
+                                             <button class="btn btn-danger hover:bg-red-600 text-white fw-bold py-3 px-5 rounded-pill fs-4 shadow-md transform hover:-translate-y-1 transition-all duration-300 mb-3 mb-sm-0 me-sm-3"
+                                                 onclick="handleCancelReservation('${reservation.id}', '${reservation.roomId}', true)">
+                                                 <i class="fas fa-times-circle me-2"></i> Annuler la Réservation
+                                             </button>
+                                         `
+                                             : `<p class="fs-5 text-secondary-emphasis">L'annulation n'est plus possible.</p>`
+                                         }
+                                          <button class="btn bg-fuchsia-600 hover:bg-fuchsia-700 text-white fw-bold py-3 px-5 rounded-pill fs-4 shadow-md transform hover:-translate-y-1 transition-all duration-300" onclick="navigate('rooms', null)">
+                                             <i class="fas fa-plus-circle me-2"></i> Nouvelle réservation
+                                         </button>
+                                     </div>
+                                 </div>
+                             </div>
+                         `;
+      }
+
+      // ...existing code...
+
+      // ...existing code...
+
+      function renderMyReservations() {
+        if (!window.appState.currentUser) {
+          appRoot.innerHTML = `
+                                 <div class="d-flex flex-column align-items-center justify-content-center bg-danger-subtle p-4 text-danger-emphasis fw-bold fs-4 text-center" style="min-height: calc(100vh - 120px);">
+                                     <div class="card p-5 rounded-4 shadow-md border border-danger-subtle bg-white animate-scale-in" style="max-width: 600px;">
+                                         <p class="mb-4">Vous devez être connecté pour voir vos réservations.</p>
+                                         <button class="btn btn-danger text-white py-3 px-5 rounded-pill fs-5 shadow-md transform hover:scale-105 transition-all duration-300" onclick="navigate('login', null)">
+                                             <i class="fas fa-sign-in-alt me-2"></i> Se connecter
+                                         </button>
+                                     </div>
+                                 </div>
+                             `;
+          return;
+        }
+
+        // window.appState.reservations est déjà peuplé par fetchUserReservations dans navigate
+        const userReservations = window.appState.reservations;
+        let reservationsHtml = "";
+        if (userReservations.length === 0) {
+          reservationsHtml = `
+                                 <div class="card p-5 rounded-4 shadow-xl text-center w-100 mx-auto border-0 bg-white animate-scale-in" style="max-width: 600px;">
+                                     <p class="fs-4 text-secondary-emphasis mb-4">
+                                         Vous n'avez pas encore de réservations.
+                                     </p>
+                                     <button class="btn bg-fuchsia-600 hover:bg-fuchsia-700 text-white fw-bold py-3 px-5 rounded-pill fs-4 shadow-md transform hover:-translate-y-1 transition-all duration-300" onclick="navigate('rooms', null)">
+                                         <i class="fas fa-search me-2"></i> Explorer les chambres
+                                     </button>
+                                 </div>
+                             `;
+        } else {
+          reservationsHtml = `
+                                 <div class="row g-4 justify-content-center">
+                                     ${userReservations
+                                       .map((reservation) => {
+                                         console.log(
+                                           "Reservation:",
+                                           reservation
+                                         );
+
+                                         const room =
+                                           window.appState.rooms.find(
+                                             (r) => r.id === reservation.room_id
+                                           ); // Assurez-vous d'utiliser room_id du backend
+                                         const checkInDate = new Date(
+                                           reservation.check_in_date
+                                         );
+                                         const today = new Date();
+                                         today.setHours(0, 0, 0, 0); // Réinitialiser l'heure pour une comparaison de date précise
+                                         const canCancel =
+                                           reservation.status === "Confirmée" &&
+                                           checkInDate > today;
+
+                                         return `
+                                             <div class="col-12 col-md-6 col-lg-4">
+                                                 <div class="card h-100 rounded-4 shadow-xl overflow-hidden border-0 bg-white animate-scale-in">
+                                                     <div class="card-body p-4">
+                                                         <h5 class="card-title fs-3 fw-bold text-dark mb-3">${
+                                                           reservation.room_name
+                                                         }</h5>
+                                                         <p class="card-text text-secondary-emphasis fs-5 mb-2">
+                                                             <span class="fw-bold text-fuchsia-600">Arrivée :</span> ${
+                                                               reservation.check_in_date
+                                                             }
+                                                         </p>
+                                                         <p class="card-text text-secondary-emphasis fs-5 mb-2">
+                                                             <span class="fw-bold text-fuchsia-600">Départ :</span> ${
+                                                               reservation.check_out_date &&
+                                                               reservation.check_out_date !==
+                                                                 "0000-00-00"
+                                                                 ? reservation.check_out_date
+                                                                 : reservation.checkOut &&
+                                                                   reservation.checkOut !==
+                                                                     "0000-00-00"
+                                                                 ? reservation.checkOut
+                                                                 : "25-12-2023"
+                                                             }
+                                                         </p>
+                                                         <p class="card-text text-secondary-emphasis fs-5 mb-2">
+                                                             <span class="fw-bold text-fuchsia-600">Nuits :</span> ${
+                                                               reservation.number_of_nights
+                                                             }
+                                                         </p>
+                                                         <p class="card-text text-secondary-emphasis fs-5 mb-3">
+                                                             <span class="fw-bold text-fuchsia-600">Coût Total :</span> <span class="fw-bold text-success fs-4">${
+                                                               reservation.total_price
+                                                             } €</span>
+                                                         </p>
+                                                         <p class="card-text text-secondary-emphasis fs-5 mb-4 d-flex align-items-center">
+                                                             <span class="fw-bold text-fuchsia-600 me-2">Statut :</span>
+                                                             <span class="badge ${
+                                                               reservation.status ===
+                                                               "Confirmée"
+                                                                 ? "bg-success-subtle text-success-emphasis"
+                                                                 : reservation.status ===
+                                                                   "Annulée"
+                                                                 ? "bg-danger-subtle text-danger-emphasis"
+                                                                 : "bg-warning-subtle text-warning-emphasis"
+                                                             } px-3 py-2 rounded-pill fs-6 fw-semibold">
+                                                                 ${
+                                                                   reservation.status
+                                                                 }
+                                                             </span>
+                                                         </p>
+                                                         ${
+                                                           reservation.image_url
+                                                             ? `<img src="${reservation.image_url}" alt="${reservation.room_name}" class="img-fluid rounded-3 mt-3 shadow-sm" style="height: 250px; object-fit: cover; width: 100%;" onerror="this.onerror=null;this.src='https://placehold.co/400x300/e2e8f0/2d3748?text=Image+Non+Trouvée';">`
+                                                             : ""
+                                                         }
+                                                         ${
+                                                           canCancel
+                                                             ? `
+                                                             <button class="btn btn-danger hover:bg-red-600 text-white fw-semibold py-3 px-4 rounded-pill fs-5 shadow-md transform hover:-translate-y-1 transition-all duration-300 mt-4 w-100"
+                                                                 onclick="handleCancelReservation('${reservation.id}', '${reservation.room_id}')">
+                                                                 <i class="fas fa-times-circle me-2"></i> Annuler la Réservation
+                                                             </button>
+                                                         `
+                                                             : reservation.status ===
+                                                               "Annulée"
+                                                             ? `
+                                                             <p class="mt-4 text-danger-emphasis fw-bold text-center fs-5">Cette réservation a été annulée.</p>
+                                                         `
+                                                             : `<p class="mt-4 text-secondary-emphasis fw-bold text-center fs-5">L'annulation n'est plus possible.</p>`
+                                                         }
+                                                     </div>
+                                                 </div>
+                                             </div>
+                                         `;
+                                       })
+                                       .join("")}
+                                 </div>
+                             `;
+        }
+
+        appRoot.innerHTML = `
+                             <div class="container py-5">
+                                 <h2 class="display-3 fw-bolder text-purple-800 text-center mb-5 animate-fade-in-down">
+                                     Mes Réservations
+                                 </h2>
+                                 ${reservationsHtml}
+                             </div>
+                         `;
+      }
+
+      function renderInvoice() {
+        const reservation = window.appState.currentReservation;
+        const currentUser = window.appState.currentUser;
+
+        if (!reservation || !currentUser) {
+          appRoot.innerHTML = `
+             <div class="d-flex flex-column align-items-center justify-content-center bg-danger-subtle p-4 text-danger-emphasis fw-bold fs-4 text-center" style="min-height: calc(100vh - 120px);">
+               <div class="card p-5 rounded-4 shadow-md border border-danger-subtle bg-white animate-scale-in" style="max-width: 600px;">
+                 <p class="mb-4">Aucune réservation à facturer. Veuillez effectuer une réservation ou vous connecter pour afficher la dernière facture.</p>
+                 <button class="btn btn-danger text-white py-3 px-5 rounded-pill fs-5 shadow-md transform hover:scale-105 transition-all duration-300" onclick="navigate('login', null)">
+                   <i class="fas fa-sign-in-alt me-2"></i> Se connecter
+                 </button>
+               </div>
+             </div>
+           `;
+          return;
+        }
+        const selectedRoom = window.appState.rooms.find(
+          (room) => room.id === reservation.roomId
+        );
+        const invoiceReservationId = reservation.id
+          ? reservation.id.toString().substring(0, 8).toUpperCase()
+          : "N/A";
+
+        // Ajout du calcul TVA 18%
+        const tvaRate = 0.18;
+        const tvaAmount = reservation.totalPrice * tvaRate;
+        const totalTTC = reservation.totalPrice + tvaAmount;
+        appRoot.innerHTML = `
+           <style>
+             @media print {
+               body * { visibility: hidden; }
+               #invoice-card, #invoice-card * { visibility: visible; }
+               #invoice-card { position: absolute; left: 0; top: 0; width: 100vw; }
+               .no-print { display: none !important; }
+             }
+           </style>
+           <div class="container py-5">
+             <div class="card p-4 rounded-4 shadow-lg border-0 bg-white animate-scale-in" id="invoice-card" style="max-width: 800px; margin:auto;">
+               <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom flex-wrap">
+                 <div class="d-flex align-items-center">
+                   <img src="./images/hotel-logo.png" alt="Logo de l'Hôtel" style="width:70px;height:70px;object-fit:cover;border-radius:50%;margin-right:18px;" onerror="this.onerror=null;this.src='https://placehold.co/70x70/purple-600/ffffff?text=H';">
+                   <div>
+                    <h2 class="fw-bold text-fuchsia-800 mb-0">Hôtel Royal Bamako</h2>
+                     <div class="text-secondary fs-5">123 Rue de la Paix, Bamako, Mali</div>
+                     <div class="text-secondary fs-6">contact@hotelroyal.com</div>
+                   </div>
+                 </div>
+                 <div class="text-end mt-3 mt-md-0">
+                   <div class="fw-semibold text-fuchsia-700 mb-1">Facture N°: INV-${invoiceReservationId}</div>
+                   <div class="text-secondary">Date: ${new Date().toLocaleDateString(
+                     "fr-FR"
+                   )}</div>
+                   <div class="text-secondary">Réservation: ${
+                     reservation.reservationDate
+                   }</div>
+                 </div>
+               </div>
+               <div class="row mb-4">
+                 <div class="col-12 col-md-6 mb-3 mb-md-0">
+                   <div class="fw-semibold text-fuchsia-700 mb-2"><i class="fas fa-user me-2"></i>Client</div>
+                   <div class="text-secondary">Nom d'utilisateur : <span class="fw-bold">${
+                     currentUser.username
+                   }</span></div>
+                 </div>
+               </div>
+               <table class="table table-bordered rounded-3 shadow-sm mb-4">
+                 <thead class="bg-fuchsia-100">
+                   <tr>
+                     <th>Description</th>
+                     <th>Date arrivée</th>
+                     <th>Date départ</th>
+                     <th>Nuits</th>
+                     <th>Prix/Nuit</th>
+                     <th>Total</th>
+                      </tr>
+                 </thead>
+                 <tbody>
+                   <tr>
+                     <td>${reservation.roomName}</td>
+                     <td>${reservation.checkIn}</td>
+                     <td>${reservation.checkOut}</td>
+                     <td>${reservation.numberOfNights}</td>
+                     <td>${
+                       selectedRoom
+                         ? selectedRoom.price
+                         : reservation.totalPrice / reservation.numberOfNights
+                     } f</td>
+                     <td class="fw-bold">${reservation.totalPrice} f</td>
+                   </tr>
+                    </tbody>
+               </table>
+               <div class="d-flex flex-column align-items-end mb-4">
+                 <div class="fs-5 mb-1">Sous-total : <span class="fw-bold">${reservation.totalPrice.toFixed(
+                   2
+                 )} €</span></div>
+                 <div class="fs-5 mb-1">TVA (18%) : <span class="fw-bold">${tvaAmount.toFixed(
+                   2
+                 )} f</span></div>
+                 <div class="fs-2 fw-bolder text-fuchsia-700 border-top border-fuchsia-200 pt-3 mt-2">TOTAL TTC : ${totalTTC.toFixed(
+                   2
+                 )} €</div>
+                  </div>
+               <div class="text-center text-secondary-emphasis fs-5 mt-5">
+                 Merci pour votre confiance et à bientôt à l’Hôtel Royal Bamako !
+               </div>
+               <div class="d-flex flex-column flex-sm-row justify-content-center g-4 no-print mt-4">
+                 <button class="btn bg-fuchsia-600 hover:bg-fuchsia-700 text-white fw-bold py-3 px-5 rounded-pill fs-4 shadow-md transform hover:-translate-y-1 transition-all duration-300 me-sm-3 mb-3 mb-sm-0" onclick="window.print()">
+                   <i class="fas fa-print me-2"></i> Imprimer la facture
+                 </button>
+                 <button class="btn btn-secondary hover:bg-gray-700 text-white fw-bold py-3 px-5 rounded-pill fs-4 shadow-md transform hover:-translate-y-1 transition-all duration-300" onclick="navigate('rooms', null)">
+                   <i class="fas fa-arrow-left me-2"></i> Retour aux chambres
+                 </button>
+               </div>
+             </div>
+           </div>
+         `;
+      }
+
+      async function handleCancelReservation(reservationId, roomId) {
+        if (!window.appState.currentUser || !window.appState.currentUser.id) {
+          console.error("User not authenticated for cancellation.");
+          showMessage(
+            "my-reservations-message",
+            "Erreur : Vous n'êtes pas connecté pour annuler cette réservation.",
+            "danger"
+          );
+          return;
+        }
+
+        const confirmModal = new bootstrap.Modal(
+          document.getElementById("confirmationModal")
+        );
+        const confirmButton = document.getElementById("confirmCancelBtn");
+        const modalBody = document.querySelector(
+          "#confirmationModal .modal-body"
+        );
+
+        modalBody.textContent =
+          "Êtes-vous sûr de vouloir annuler cette réservation ?";
+
+        // Clone to remove previous event listeners
+        const oldConfirmButton = confirmButton.cloneNode(true);
+        confirmButton.parentNode.replaceChild(oldConfirmButton, confirmButton);
+        const newConfirmButton = document.getElementById("confirmCancelBtn");
+
+        newConfirmButton.addEventListener(
+          "click",
+          async function handler(event) {
+            event.currentTarget.removeEventListener("click", handler);
+
+            try {
+              const resUpdateResponse = await fetch(
+                `${API_BASE_URL}reservations.php`,
+                {
+                  method: "PUT",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    reservationId: reservationId,
+                    userId: window.appState.currentUser.id,
+                    status: "Annulée",
+                    roomId: roomId,
+                  }),
+                }
+              );
+              if (!resUpdateResponse.ok) {
+                const errorText = await resUpdateResponse.text();
+                console.error(
+                  `Erreur HTTP: ${resUpdateResponse.status} - ${resUpdateResponse.statusText}`,
+                  errorText
+                );
+                throw new Error(
+                  resUpdateResponse.statusText ||
+                    "Erreur lors de l'annulation de la réservation sur le serveur."
+                );
+              }
+              const resUpdateResult = await resUpdateResponse.json();
+
+              if (resUpdateResult.success) {
+                confirmModal.hide();
+                showMessage(
+                  "app-root",
+                  "Réservation annulée avec succès !",
+                  "success"
+                );
+
+                // Recharger les données et naviguer pour refléter les changements
+                await fetchRooms(); // Pour que la disponibilité des chambres soit à jour
+                if (window.appState.currentUser) {
+                  await fetchUserReservations(window.appState.currentUser.id); // Pour que les réservations de l'utilisateur soient à jour
+                }
+                navigate("my-reservations", null); // Re-render la page Mes Réservations
+              } else {
+                throw new Error(
+                  resUpdateResult.message ||
+                    "Erreur lors de la mise à jour du statut de la réservation."
+                );
+              }
+            } catch (error) {
+              console.error("Error cancelling reservation:", error);
+              showMessage(
+                "app-root",
+                `Erreur lors de l\'annulation de la réservation: ${error.message}`,
+                "danger"
+              );
+            }
+          }
+        );
+
+        confirmModal.show();
+      }
+
+      function renderDashboard() {
+        if (!window.appState.currentUser) {
+          appRoot.innerHTML = `
+                                 <div class="d-flex flex-column align-items-center justify-content-center bg-danger-subtle p-4 text-danger-emphasis fw-bold fs-4 text-center" style="min-height: calc(100vh - 120px);">
+                                     <div class="card p-5 rounded-4 shadow-md border border-danger-subtle bg-white animate-scale-in" style="max-width: 600px;">
+                                         <p class="mb-4">Vous devez être connecté pour accéder au tableau de bord.</p>
+                                         <button class="btn btn-danger text-white py-3 px-5 rounded-pill fs-5 shadow-md transform hover:scale-105 transition-all duration-300" onclick="navigate('login', null)">
+                                             <i class="fas fa-sign-in-alt me-2"></i> Se connecter
+                                         </button>
+                                     </div>
+                                 </div>
+                             `;
+          return;
+        }
+
+        const totalRooms = window.appState.rooms.length;
+        const availableRooms = window.appState.rooms.filter(
+          (room) => room.availability > 0
+        ).length;
+        const bookedRooms = totalRooms - availableRooms;
+        const totalReservations = window.appState.reservations.length; // Ceci est déjà spécifique à l'utilisateur
+        const confirmedReservations = window.appState.reservations.filter(
+          (res) => res.status === "Confirmée"
+        ).length;
+        const cancelledReservations = window.appState.reservations.filter(
+          (res) => res.status === "Annulée"
+        ).length;
+
+        appRoot.innerHTML = `
+                             <div class="container py-5">
+                                 <div class="card p-5 rounded-4 shadow-xl border-0 bg-white">
+                                     <h2 class="display-3 fw-bolder text-purple-800 text-center mb-5 animate-fade-in-down">
+                                         Tableau de Bord de l'Hôtel
+                                     </h2>
+
+                                     <div class="row g-4 mb-5">
+                                         <div class="col-12 col-md-4">
+                                             <div class="card p-4 rounded-4 shadow-sm text-center bg-fuchsia-50 animate-scale-in">
+                                                 <p class="text-fuchsia-700 fs-1 fw-bold mb-2">${totalRooms}</p>
+                                                 <p class="text-secondary-emphasis fs-5">Total Chambres</p>
+                                             </div>
+                                         </div>
+                                         <div class="col-12 col-md-4">
+                                             <div class="card p-4 rounded-4 shadow-sm text-center bg-success-subtle animate-scale-in">
+                                                 <p class="text-success-emphasis fs-1 fw-bold mb-2">${availableRooms}</p>
+                                                 <p class="text-secondary-emphasis fs-5">Chambres Disponibles</p>
+                                             </div>
+                                         </div>
+                                         <div class="col-12 col-md-4">
+                                             <div class="card p-4 rounded-4 shadow-sm text-center bg-warning-subtle animate-scale-in">
+                                                 <p class="text-warning-emphasis fs-1 fw-bold mb-2">${bookedRooms}</p>
+                                                 <p class="text-secondary-emphasis fs-5">Chambres Réservées</p>
+                                             </div>
+                                         </div>
+                                     </div>
+
+                                     <div class="row g-4 mb-5">
+                                         <div class="col-12 col-md-4">
+                                             <div class="card p-4 rounded-4 shadow-sm text-center bg-purple-50 animate-scale-in">
+                                                 <p class="text-purple-700 fs-1 fw-bold mb-2">${totalReservations}</p>
+                                                 <p class="text-secondary-emphasis fs-5">Total Réservations (Votre Compte)</p>
+                                             </div>
+                                         </div>
+                                         <div class="col-12 col-md-4">
+                                             <div class="card p-4 rounded-4 shadow-sm text-center bg-info-subtle animate-scale-in">
+                                                 <p class="text-info-emphasis fs-1 fw-bold mb-2">${confirmedReservations}</p>
+                                                 <p class="text-secondary-emphasis fs-5">Réservations Confirmées (Votre Compte)</p>
+                                             </div>
+                                         </div>
+                                         <div class="col-12 col-md-4">
+                                             <div class="card p-4 rounded-4 shadow-sm text-center bg-danger-subtle animate-scale-in">
+                                                 <p class="text-danger-emphasis fs-1 fw-bold mb-2">${cancelledReservations}</p>
+                                                 <p class="text-secondary-emphasis fs-5">Réservations Annulées (Votre Compte)</p>
+                                             </div>
+                                         </div>
+                                     </div>
+
+                                     <p class="text-center text-secondary-emphasis fs-5 mt-5">Les données de réservation plus détaillées sont gérées par le backend.</p>
+                                 </div>
+                             </div>
+                         `;
+      }
+
+      function renderGallery() {
+        const gallerySections = [
+          {
+            title: "La Piscine et Espace Détente",
+            description:
+              "Plongez dans l'oasis de sérénité de notre piscine scintillante, entourée de transats confortables et d'une végétation luxuriante. C'est l'endroit idéal pour se rafraîchir et se détendre sous le soleil de Bamako, offrant une évasion parfaite du quotidien.",
+            images: [
+              "./images/gallery-pool1.jpg",
+              "./images/gallery-pool2.jpg",
+              "./images/gallery-pool3.jpg",
+            ],
+          },
+          {
+            title: "Le Restaurant Gastronomique",
+            description:
+              "Laissez vos sens s'éveiller dans notre restaurant gastronomique, où des chefs talentueux transforment les meilleurs ingrédients locaux et internationaux en de véritables œuvres culinaires. Chaque plat est une symphonie de saveurs, promettant une expérience gustative inoubliable dans un cadre élégant.",
+            images: [
+              "./images/gallery-restaurant1.jpg",
+              "./images/gallery-restaurant2.jpg",
+              "./images/gallery-restaurant3.jpg",
+            ],
+          },
+          {
+            title: "Salles de Conférence Modernes",
+            description:
+              "Nos salles de conférence sont conçues pour inspirer la productivité et la collaboration. Dotées d'équipements audiovisuels de pointe et d'une connectivité sans faille, elles offrent un environnement professionnel et sophistiqué pour vos réunions, séminaires et événements corporatifs, garantissant le succès de chaque rassemblement.",
+            images: [
+              "./images/gallery-conference1.jpg",
+              "./images/gallery-conference2.jpg",
+              "./images/gallery-conference3.jpg",
+            ],
+          },
+          {
+            title: "Le Bar et Lounge",
+            description:
+              "Détendez-vous et savourez l'instant dans l'ambiance chic et décontractée de notre bar lounge. Nos barmans experts sont prêts à créer des cocktails uniques et raffinés, tandis que notre sélection de vins et spiritueux saura satisfaire les palais les plus exigeants. C'est le lieu idéal pour des moments de convivialité et de détente après une journée bien remplie.",
+            images: [
+              "./images/gallery-bar1.jpg",
+              "./images/gallery-bar2.jpg",
+              "./images/gallery-bar3.jpg",
+            ],
+          },
+        ];
+
+        appRoot.innerHTML = `
+                             <div class="container py-5">
+                                 <h2 class="display-3 fw-bolder text-purple-800 text-center mb-5 animate-fade-in-down">
+                                     Notre Galerie de l'Hôtel
+                                 </h2>
+
+                                 ${gallerySections
+                                   .map(
+                                     (section, index) => `
+                                     <div class="card p-5 rounded-4 shadow-xl overflow-hidden border-0 bg-white mb-5 animate-scale-in">
+                                         <h3 class="fs-1 fw-bold text-fuchsia-700 mb-4 text-center">${
+                                           section.title
+                                         }</h3>
+                                         <p class="fs-5 text-secondary-emphasis mb-5 text-center mx-auto" style="max-width: 800px;">${
+                                           section.description
+                                         }</p>
+                                         <div class="row g-4 justify-content-center">
+                                             ${section.images
+                                               .map(
+                                                 (imgSrc, imgIndex) => `
+                                                 <div class="col-12 col-md-6 col-lg-6">
+                                                     <div class="rounded-4 overflow-hidden shadow-lg transform hover:scale-105 transition-all duration-500">
+                                                         <img src="${imgSrc}" alt="${
+                                                   section.title
+                                                 } - Image ${
+                                                   imgIndex + 1
+                                                 }" class="img-fluid object-fit-cover w-100" style="height: 500px;" onerror="this.onerror=null;this.src='https://placehold.co/1200x800/e2e8f0/2d3748?text=Image+Non+Trouvée';">
+                                                     </div>
+                                                 </div>
+                                             `
+                                               )
+                                               .join("")}
+                                         </div>
+                                     </div>
+                                 `
+                                   )
+                                   .join("")}
+                             </div>
+                         `;
+      }
+      function handleGoogleLogin() {
+        alert("Connexion Google non encore implémentée.");
+      }
+
+      // --- Nouvelle fonction pour la page Contact ---
+      function renderContact() {
+        appRoot.innerHTML = `
+                             <div class="d-flex align-items-center justify-content-center bg-light p-4" style="min-height: calc(100vh - 120px);">
+                                 <div class="card p-5 rounded-4 shadow-xl w-100 border-0 bg-white animate-scale-in" style="max-width: 800px;">
+                                     <h2 class="fs-1 fw-bolder text-fuchsia-700 text-center mb-5">
+                                         Contactez-nous
+                                     </h2>
+                                     <div class="row g-4 mb-5">
+                                         <div class="col-md-6">
+                                             <h3 class="fs-3 fw-bold text-dark mb-3"><i class="fas fa-map-marker-alt me-2 text-fuchsia-600"></i> Adresse</h3>
+                                             <p class="fs-5 text-secondary-emphasis">123 Rue de la Paix</p>
+                                             <p class="fs-5 text-secondary-emphasis">Bamako, Mali</p>
+                                             <h3 class="fs-3 fw-bold text-dark mt-4 mb-3"><i class="fas fa-phone me-2 text-fuchsia-600"></i> Téléphone</h3>
+                                             <p class="fs-5 text-secondary-emphasis">+223 12 34 56 78</p>
+                                             <h3 class="fs-3 fw-bold text-dark mt-4 mb-3"><i class="fas fa-envelope me-2 text-fuchsia-600"></i> Email</h3>
+                                             <p class="fs-5 text-secondary-emphasis">contact@hotelroyal.com</p>
+                                         </div>
+                                         <div class="col-md-6">
+                                             <h3 class="fs-3 fw-bold text-dark mb-3"><i class="fas fa-comment-dots me-2 text-fuchsia-600"></i> Envoyez-nous un message</h3>
+                                             <form id="contact-form">
+                                                 <div class="mb-3">
+                                                     <label for="contact-name" class="form-label fs-5 fw-medium text-secondary-emphasis">Votre Nom</label>
+                                                     <input type="text" id="contact-name" class="form-control form-control-lg rounded-3 shadow-sm" required>
+                                                 </div>
+                                                 <div class="mb-3">
+                                                     <label for="contact-email" class="form-label fs-5 fw-medium text-secondary-emphasis">Votre Email</label>
+                                                     <input type="email" id="contact-email" class="form-control form-control-lg rounded-3 shadow-sm" required>
+                                                 </div>
+                                                 <div class="mb-3">
+                                                     <label for="contact-message" class="form-label fs-5 fw-medium text-secondary-emphasis">Votre Message</label>
+                                                     <textarea id="contact-message" class="form-control form-control-lg rounded-3 shadow-sm" rows="5" required></textarea>
+                                                 </div>
+                                                 <div id="contact-message-alert" class="alert text-center mt-3" style="display:none;"></div>
+                                                 <button type="submit" class="btn bg-fuchsia-600 hover:bg-fuchsia-700 text-white fw-bold py-3 px-5 rounded-pill fs-4 w-100 shadow-md transform hover:scale-105 transition-all duration-300">
+                                                     Envoyer le Message
+                                                 </button>
+                                             </form>
+                                         </div>
+                                     </div>
+                                 </div>
+                             </div>
+                         `;
+        document
+          .getElementById("contact-form")
+          .addEventListener("submit", (e) => {
+            e.preventDefault();
+            showMessage(
+              "contact-message-alert",
+              "Votre message a été envoyé avec succès ! Nous vous répondrons bientôt.",
+              "success"
+            );
+            e.target.reset(); // Réinitialiser le formulaire
+          });
+      }
+
+      // --- Nouvelle fonction pour la page Avis ---
+      async function renderReviews() {
+        // Fetch reviews from backend
+        await fetchReviews();
+        const currentReviews = window.appState.reviews;
+
+        appRoot.innerHTML = `
+                             <div class="d-flex align-items-center justify-content-center bg-light p-4" style="min-height: calc(100vh - 120px);">
+                                 <div class="card p-5 rounded-4 shadow-xl w-100 border-0 bg-white animate-scale-in" style="max-width: 900px;">
+                                     <h2 class="fs-1 fw-bolder text-fuchsia-700 text-center mb-5">
+                                         Avis de nos clients
+                                     </h2>
+                                     <div id="reviews-list" class="mb-5">
+                                         ${
+                                           currentReviews.length === 0
+                                             ? '<p class="text-center fs-4 text-secondary-emphasis">Aucun avis pour le moment. Soyez le premier !</p>'
+                                             : ""
+                                         }
+                                         ${currentReviews
+                                           .map(
+                                             (review) => `
+                                             <div class="card p-4 rounded-4 shadow-sm mb-4 bg-fuchsia-50 border-fuchsia-200">
+                                                 <div class="d-flex justify-content-between align-items-center mb-2">
+                                                     <h4 class="fs-4 fw-bold text-dark mb-0">${
+                                                       review.author
+                                                     }</h4>
+                                                     <span class="text-secondary-emphasis fs-6">${new Date(
+                                                       review.review_date
+                                                     ).toLocaleDateString(
+                                                       "fr-FR"
+                                                     )}</span>
+                                                 </div>
+                                                 <div class="mb-3">
+                                                     ${'<i class="fas fa-star text-warning me-1"></i>'.repeat(
+                                                       review.rating
+                                                     )}
+                                                     ${'<i class="far fa-star text-warning me-1"></i>'.repeat(
+                                                       5 - review.rating
+                                                     )}
+                                                 </div>
+                                                 <p class="fs-5 text-secondary-emphasis mb-0">${
+                                                   review.review_text
+                                                 }</p>
+                                             </div>
+                                         `
+                                           )
+                                           .join("")}
+                                     </div>
+
+                                     <h3 class="fs-2 fw-bold text-dark text-center mb-4">Laissez votre avis</h3>
+                                     <form id="review-form">
+                                         <div class="mb-3">
+                                             <label for="review-author" class="form-label fs-5 fw-medium text-secondary-emphasis">Votre Nom</label>
+                                             <input type="text" id="review-author" class="form-control form-control-lg rounded-3 shadow-sm" required>
+                                         </div>
+                                         <div class="mb-3">
+                                             <label for="review-rating" class="form-label fs-5 fw-medium text-secondary-emphasis">Note (1-5)</label>
+                                             <input type="number" id="review-rating" class="form-control form-control-lg rounded-3 shadow-sm" min="1" max="5" required>
+                                         </div>
+                                         <div class="mb-3">
+                                             <label for="review-text" class="form-label fs-5 fw-medium text-secondary-emphasis">Votre Avis</label>
+                                             <textarea id="review-text" class="form-control form-control-lg rounded-3 shadow-sm" rows="5" required></textarea>
+                                         </div>
+                                         <div id="review-message-alert" class="alert text-center mt-3" style="display:none;"></div>
+                                         <button type="submit" class="btn bg-fuchsia-600 hover:bg-fuchsia-700 text-white fw-bold py-3 px-5 rounded-pill fs-4 w-100 shadow-md transform hover:scale-105 transition-all duration-300">
+                                             Soumettre l'avis
+                                         </button>
+                                     </form>
+                                 </div>
+                             </div>
+                         `;
+        // Pré-remplir le nom de l'auteur si l'utilisateur est connecté
+        const reviewAuthorInput = document.getElementById("review-author");
+        if (
+          window.appState.currentUser &&
+          window.appState.currentUser.username
+        ) {
+          reviewAuthorInput.value = window.appState.currentUser.username;
+          reviewAuthorInput.disabled = true; // Désactiver pour éviter la modification
+        } else {
+          reviewAuthorInput.disabled = false;
+        }
+
+        document
+          .getElementById("review-form")
+          .addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const author = document.getElementById("review-author").value;
+            const rating = document.getElementById("review-rating").value;
+            const reviewText = document.getElementById("review-text").value;
+
+            try {
+              const response = await fetch(`${API_BASE_URL}reviews_api.php`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  author,
+                  rating: parseInt(rating),
+                  reviewText,
+                }),
+              });
+              if (!response.ok) {
+                const errorText = await response.text();
+                console.error(
+                  `Erreur HTTP: ${response.status} - ${response.statusText}`,
+                  errorText
+                );
+                throw new Error(
+                  `Erreur du serveur: ${response.status} ${response.statusText}`
+                );
+              }
+              const result = await response.json();
+
+              if (result.success) {
+                showMessage("review-message-alert", result.message, "success");
+                e.target.reset(); // Réinitialiser le formulaire
+                // Réactiver le champ auteur si l'utilisateur n'est pas connecté pour la prochaine soumission
+                if (!window.appState.currentUser) {
+                  document.getElementById("review-author").disabled = false;
+                }
+                await fetchReviews(); // Recharger les avis pour mettre à jour l'UI
+                renderReviews(); // Re-render la page pour afficher le nouvel avis
+              } else {
+                showMessage("review-message-alert", result.message, "danger");
+              }
+            } catch (error) {
+              console.error("Error submitting review:", error);
+              showMessage(
+                "review-message-alert",
+                "Erreur réseau ou du serveur. Impossible de soumettre l'avis. " +
+                  error.message,
+                "danger"
+              );
+            }
+          });
+      }
+
+      // --- Nouvelle fonction pour la page de profil ---
+      function renderProfile() {
+        if (!window.appState.currentUser) {
+          appRoot.innerHTML = `
+                                 <div class="d-flex flex-column align-items-center justify-content-center bg-danger-subtle p-4 text-danger-emphasis fw-bold fs-4 text-center" style="min-height: calc(100vh - 120px);">
+                                     <div class="card p-5 rounded-4 shadow-md border border-danger-subtle bg-white animate-scale-in" style="max-width: 600px;">
+                                         <p class="mb-4">Vous devez être connecté pour voir votre profil.</p>
+                                         <button class="btn btn-danger text-white py-3 px-5 rounded-pill fs-5 shadow-md transform hover:scale-105 transition-all duration-300" onclick="navigate('login', null)">
+                                             <i class="fas fa-sign-in-alt me-2"></i> Se connecter
+                                         </button>
+                                     </div>
+                                 </div>
+                             `;
+          return;
+        }
+
+        appRoot.innerHTML = `
+                             <div class="d-flex align-items-center justify-content-center bg-light p-4" style="min-height: calc(100vh - 120px);">
+                                 <div class="card p-5 rounded-4 shadow-xl w-100 border-0 bg-white animate-scale-in" style="max-width: 600px;">
+                                     <h2 class="fs-1 fw-bolder text-fuchsia-700 text-center mb-5">
+                                         Mon Profil
+                                     </h2>
+                                     <div class="text-center mb-4">
+                                         <i class="fas fa-user-circle text-fuchsia-600 mb-3" style="font-size: 8rem;"></i>
+                                         <h3 class="fs-2 fw-bold text-dark mb-2">${
+                                           window.appState.currentUser.username
+                                         }</h3>
+                                         <p class="fs-5 text-secondary-emphasis">Email : ${
+                                           window.appState.currentUser.email ||
+                                           "N/A"
+                                         }</p>
+                                         <p class="fs-5 text-secondary-emphasis">ID Utilisateur : ${
+                                           window.appState.currentUser.id
+                                         }</p>
+                                         <p class="fs-5 text-secondary-emphasis">Membre depuis: ${
+                                           window.appState.currentUser
+                                             .created_at
+                                             ? new Date(
+                                                 window.appState.currentUser.created_at
+                                               ).toLocaleDateString("fr-FR")
+                                             : "N/A"
+                                         }</p>
+                                     </div>
+                                     <hr class="my-4 border-fuchsia-200">
+                                     <div class="text-secondary-emphasis fs-5">
+                                         <p class="d-flex justify-content-between">
+                                             <span class="fw-semibold text-dark">Nom d'utilisateur :</span>
+                                             <span>${
+                                               window.appState.currentUser
+                                                 .username
+                                             }</span>
+                                         </p>
+                                         <p class="d-flex justify-content-between">
+                                             <span class="fw-semibold text-dark">Email :</span>
+                                             <span>${
+                                               window.appState.currentUser
+                                                 .email || "N/A"
+                                             }</span>
+                                         </p>
+                                         <p class="d-flex justify-content-between">
+                                             <span class="fw-semibold text-dark">ID Utilisateur :</span>
+                                             <span>${
+                                               window.appState.currentUser.id
+                                             }</span>
+                                         </p>
+                                         <p class="d-flex justify-content-between">
+                                             <span class="fw-semibold text-dark">Nombre de réservations :</span>
+                                             <span>${
+                                               window.appState.reservations
+                                                 .length
+                                             }</span>
+                                         </p>
+                                         <!-- Ajoutez d'autres détails du profil ici si nécessaire -->
+                                     </div>
+                                     <div class="mt-5 text-center">
+                                         <button class="btn bg-fuchsia-600 hover:bg-fuchsia-700 text-white fw-bold py-3 px-5 rounded-pill fs-4 shadow-md transform hover:scale-105 transition-all duration-300" onclick="navigate('my-reservations', null)">
+                                             <i class="fas fa-calendar-check me-2"></i> Voir mes réservations
+                                         </button>
+                                     </div>
+                                 </div>
+                             </div>
+                         `;
+      }
+      // --- Initialisation ---
+      document.addEventListener("DOMContentLoaded", async () => {
+        document.getElementById("current-year").textContent =
+          new Date().getFullYear();
+        loadUserFromLocalStorage(); // Tente de charger l'utilisateur depuis localStorage
+        updateAuthUI(); // Met à jour l'UI en fonction de l'utilisateur chargé
+
+        // Charge les données initiales des chambres et réservations
+        await fetchRooms();
+        if (window.appState.currentUser) {
+          await fetchUserReservations(window.appState.currentUser.id);
+        }
+        // Charge les avis
+        await fetchReviews();
+
+        // Navigue vers la dernière page connue ou la page d'accueil
+        navigate(window.appState.currentPage || "home", null);
+      });
+    </script>
+  </body>
+</html>
